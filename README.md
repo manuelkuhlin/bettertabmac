@@ -101,6 +101,10 @@ BetterTabMac relies on some private macOS functions, which a future macOS update
 
 If you want to change something, go fork yourself, but please make sure to come back. 🍴
 
+## Support
+
+BetterTabMac is free. If it saves you some time, you can [buy me a coffee via PayPal](https://paypal.me/mkuhlin) ☕
+
 ## Acknowledgements
 
 The technique for making a specific window the key window (see `Sources/Private.swift`) comes from [Hammerspoon issue #370](https://github.com/Hammerspoon/hammerspoon/issues/370) and is also used by [AltTab](https://github.com/lwouis/alt-tab-macos) and [yabai](https://github.com/koekeishiya/yabai).
