@@ -51,7 +51,7 @@ struct Hotkey: Equatable {
     /// Human-readable key name.
     static func keyName(_ keyCode: Int64, _ event: NSEvent?) -> String {
         let special: [Int64: String] = [
-            48: "Tab", 49: "Leertaste", 36: "↩", 76: "⌤", 53: "Esc", 51: "⌫", 117: "⌦",
+            48: "Tab", 49: String(localized: "Space"), 36: "↩", 76: "⌤", 53: "Esc", 51: "⌫", 117: "⌦",
             123: "←", 124: "→", 125: "↓", 126: "↑", 115: "↖", 119: "↘", 116: "⇞", 121: "⇟",
             122: "F1", 120: "F2", 99: "F3", 118: "F4", 96: "F5", 97: "F6",
             98: "F7", 100: "F8", 101: "F9", 109: "F10", 103: "F11", 111: "F12",
@@ -61,7 +61,7 @@ struct Hotkey: Equatable {
            !chars.isEmpty, !chars.unicodeScalars.contains(where: { CharacterSet.controlCharacters.contains($0) }) {
             return chars.uppercased()
         }
-        return "Taste \(keyCode)"
+        return String(localized: "Key \(keyCode)")
     }
 }
 
@@ -86,7 +86,7 @@ enum LoginItem {
         do {
             if on { try service.register() } else { try service.unregister() }
         } catch {
-            NSLog("BetterTabMac: Anmeldeobjekt %@: %@", on ? "anlegen" : "entfernen", error.localizedDescription)
+            NSLog("BetterTabMac: %@ login item: %@", on ? "add" : "remove", error.localizedDescription)
         }
         if !on {
             try? FileManager.default.removeItem(at: agentPlist)

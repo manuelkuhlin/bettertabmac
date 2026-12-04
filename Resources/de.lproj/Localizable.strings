@@ -1,0 +1,35 @@
+/* German texts. The keys are the English texts from Sources/. */
+
+/* Settings window */
+"Version %@ – switch windows and tabs with %@" = "Version %@ – Fenster und Tabs wechseln mit %@";
+"Launch at login" = "Beim Anmelden automatisch starten";
+"Open Login Items …" = "Anmeldeobjekte öffnen …";
+"macOS still needs to allow launch at login." = "macOS muss den Autostart noch erlauben.";
+"Switch windows" = "Fenster wechseln";
+"Press keys …" = "Tasten drücken …";
+"Reset to ⌥ Tab" = "Auf ⌥ Tab zurücksetzen";
+"Keyboard Shortcut" = "Tastenkombination";
+"Hold the combination and press the key repeatedly, with ⇧ to go back. Click to change it and press the new combination (with ⌘, ⌥ or ⌃)." = "Kombination halten und die Taste mehrmals drücken, mit ⇧ rückwärts. Zum Ändern klicken und die neue Kombination drücken (mit ⌘, ⌥ oder ⌃).";
+"This combination could not be registered." = "Diese Kombination konnte nicht registriert werden.";
+"Recent tabs to show" = "Zuletzt genutzte Tabs anzeigen";
+"Off" = "Aus";
+"Browser Tabs" = "Browser-Tabs";
+"Like on Windows: recently used tabs from Safari, Edge, Chrome and others appear as their own entries in the list. 0 turns this off." = "Wie unter Windows: Die zuletzt benutzten Tabs aus Safari, Edge, Chrome & Co. erscheinen als eigene Einträge in der Liste. 0 schaltet die Funktion aus.";
+"Accessibility" = "Bedienungshilfen";
+"Allowed" = "Erlaubt";
+"Allow …" = "Erlauben …";
+"Permission" = "Berechtigung";
+"Needed to list windows and tabs and bring them to the front. BetterTabMac does not read your keystrokes." = "Wird gebraucht, um Fenster und Tabs aufzulisten und nach vorne zu holen. BetterTabMac liest keine Tastatureingaben mit.";
+"Quit BetterTabMac" = "BetterTabMac beenden";
+"Uninstall …" = "Deinstallieren …";
+"Uninstall BetterTabMac?" = "BetterTabMac deinstallieren?";
+"Uninstall" = "Deinstallieren";
+"Cancel" = "Abbrechen";
+"Removes launch at login, the settings and the Accessibility permission, then moves the app to the Trash and quits." = "Autostart, Einstellungen und die Bedienungshilfen-Freigabe werden entfernt, die App wird in den Papierkorb gelegt und beendet.";
+
+/* Menu bar icon */
+"BetterTabMac – Settings" = "BetterTabMac – Einstellungen";
+
+/* Key names in the shortcut field */
+"Space" = "Leertaste";
+"Key %lld" = "Taste %lld";

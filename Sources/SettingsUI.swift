@@ -72,7 +72,7 @@ final class SettingsModel: ObservableObject {
         hk.save()
         hotkeyDisplay = hk.display
         NativeCommandTab.apply(for: hk)
-        hotkeyError = HotKeys.shared.update(hk) ? nil : "Diese Kombination konnte nicht registriert werden."
+        hotkeyError = HotKeys.shared.update(hk) ? nil : String(localized: "This combination could not be registered.")
     }
 
     func openAccessibilitySettings() {
@@ -95,8 +95,8 @@ struct SettingsView: View {
                         .resizable()
                         .frame(width: 52, height: 52)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("BetterTabMac").font(.title3.weight(.semibold))
-                        Text("Version \(model.version) – Fenster und Tabs wechseln mit \(model.hotkeyDisplay)")
+                        Text(verbatim: "BetterTabMac").font(.title3.weight(.semibold))
+                        Text("Version \(model.version) – switch windows and tabs with \(model.hotkeyDisplay)")
                             .font(.callout)
                             .foregroundStyle(.secondary)
                     }
@@ -105,24 +105,24 @@ struct SettingsView: View {
             }
 
             Section {
-                Toggle("Beim Anmelden automatisch starten",
+                Toggle("Launch at login",
                        isOn: Binding(get: { model.launchAtLogin }, set: { model.setLaunchAtLogin($0) }))
                 if model.loginNeedsApproval {
                     LabeledContent {
-                        Button("Anmeldeobjekte öffnen …") { LoginItem.openSystemSettings() }
+                        Button("Open Login Items …") { LoginItem.openSystemSettings() }
                     } label: {
-                        Text("macOS muss den Autostart noch erlauben.").foregroundStyle(.secondary)
+                        Text("macOS still needs to allow launch at login.").foregroundStyle(.secondary)
                     }
                 }
             }
 
             Section {
-                LabeledContent("Fenster wechseln") {
+                LabeledContent("Switch windows") {
                     HStack(spacing: 6) {
                         Button {
                             model.isRecording ? model.finishRecording(nil) : model.startRecording()
                         } label: {
-                            Text(model.isRecording ? "Tasten drücken …" : model.hotkeyDisplay)
+                            Text(model.isRecording ? String(localized: "Press keys …") : model.hotkeyDisplay)
                                 .frame(minWidth: 110)
                         }
                         .disabled(!model.trusted)
@@ -131,16 +131,15 @@ struct SettingsView: View {
                         } label: {
                             Image(systemName: "arrow.counterclockwise")
                         }
-                        .help("Auf ⌥ Tab zurücksetzen")
+                        .help("Reset to ⌥ Tab")
                         .disabled(model.isRecording)
                     }
                 }
             } header: {
-                Text("Tastenkombination")
+                Text("Keyboard Shortcut")
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Kombination halten und die Taste mehrmals drücken, mit ⇧ rückwärts. "
-                         + "Zum Ändern klicken und die neue Kombination drücken (mit ⌘, ⌥ oder ⌃).")
+                    Text("Hold the combination and press the key repeatedly, with ⇧ to go back. Click to change it and press the new combination (with ⌘, ⌥ or ⌃).")
                     if let error = model.hotkeyError { Text(error).foregroundStyle(.red) }
                 }
                 .font(.caption)
@@ -148,46 +147,44 @@ struct SettingsView: View {
             }
 
             Section {
-                LabeledContent("Zuletzt genutzte Tabs anzeigen") {
+                LabeledContent("Recent tabs to show") {
                     HStack(spacing: 8) {
-                        Text(model.tabCount == 0 ? "Aus" : "\(model.tabCount)")
+                        (model.tabCount == 0 ? Text("Off") : Text(verbatim: "\(model.tabCount)"))
                             .monospacedDigit()
                             .foregroundStyle(.secondary)
                         Stepper("", value: $model.tabCount, in: 0...20).labelsHidden()
                     }
                 }
             } header: {
-                Text("Browser-Tabs")
+                Text("Browser Tabs")
             } footer: {
-                Text("Wie unter Windows: Die zuletzt benutzten Tabs aus Safari, Edge, Chrome & Co. "
-                     + "erscheinen als eigene Einträge in der Liste. 0 schaltet die Funktion aus.")
+                Text("Like on Windows: recently used tabs from Safari, Edge, Chrome and others appear as their own entries in the list. 0 turns this off.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
 
             Section {
-                LabeledContent("Bedienungshilfen") {
+                LabeledContent("Accessibility") {
                     if model.trusted {
-                        Label("Erlaubt", systemImage: "checkmark.circle.fill")
+                        Label("Allowed", systemImage: "checkmark.circle.fill")
                             .foregroundStyle(.green)
                     } else {
-                        Button("Erlauben …") { model.openAccessibilitySettings() }
+                        Button("Allow …") { model.openAccessibilitySettings() }
                     }
                 }
             } header: {
-                Text("Berechtigung")
+                Text("Permission")
             } footer: {
-                Text("Wird gebraucht, um Fenster und Tabs aufzulisten und nach vorne zu holen. "
-                     + "BetterTabMac liest keine Tastatureingaben mit.")
+                Text("Needed to list windows and tabs and bring them to the front. BetterTabMac does not read your keystrokes.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
 
             Section {
                 HStack {
-                    Button("BetterTabMac beenden") { NSApp.terminate(nil) }
+                    Button("Quit BetterTabMac") { NSApp.terminate(nil) }
                     Spacer()
-                    Button("Deinstallieren …", role: .destructive) { model.confirmUninstall = true }
+                    Button("Uninstall …", role: .destructive) { model.confirmUninstall = true }
                         .foregroundStyle(.red)
                 }
             }
@@ -195,12 +192,11 @@ struct SettingsView: View {
         .formStyle(.grouped)
         .frame(width: 480)
         .fixedSize(horizontal: false, vertical: true)
-        .alert("BetterTabMac deinstallieren?", isPresented: $model.confirmUninstall) {
-            Button("Deinstallieren", role: .destructive) { Uninstaller.run() }
-            Button("Abbrechen", role: .cancel) {}
+        .alert("Uninstall BetterTabMac?", isPresented: $model.confirmUninstall) {
+            Button("Uninstall", role: .destructive) { Uninstaller.run() }
+            Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Autostart, Einstellungen und die Bedienungshilfen-Freigabe werden entfernt, "
-                 + "die App wird in den Papierkorb gelegt und beendet.")
+            Text("Removes launch at login, the settings and the Accessibility permission, then moves the app to the Trash and quits.")
         }
     }
 }
@@ -217,7 +213,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         if let button = item.button {
             button.image = NSImage(systemSymbolName: "macwindow.on.rectangle", accessibilityDescription: "BetterTabMac")
                 ?? NSImage(systemSymbolName: "rectangle.stack", accessibilityDescription: "BetterTabMac")
-            button.toolTip = "BetterTabMac – Einstellungen"
+            button.toolTip = String(localized: "BetterTabMac – Settings")
             button.target = self
             button.action = #selector(showSettings)
         }

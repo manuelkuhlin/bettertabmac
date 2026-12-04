@@ -3,50 +3,6 @@ import SwiftUI
 
 // BetterTabMac – hold ⌥ and press Tab to switch between windows (all Spaces, fullscreen included).
 
-// MARK: - UI
-
-final class SwitcherModel: ObservableObject {
-    @Published var items: [WinItem] = []
-    @Published var selected = 0
-}
-
-let rowHeight: CGFloat = 36
-let listPadding: CGFloat = 8
-
-struct SwitcherView: View {
-    @ObservedObject var model: SwitcherModel
-
-    var body: some View {
-        ScrollViewReader { proxy in
-            ScrollView(.vertical, showsIndicators: false) {
-                VStack(spacing: 0) {
-                    ForEach(model.items.indices, id: \.self) { i in
-                        row(model.items[i], selected: i == model.selected).id(i)
-                    }
-                }
-                .padding(listPadding)
-            }
-            .onChange(of: model.selected) { _, i in proxy.scrollTo(i) }
-            .onChange(of: model.items.map(\.wid)) { _, _ in proxy.scrollTo(model.selected) }
-        }
-    }
-
-    private func row(_ item: WinItem, selected: Bool) -> some View {
-        HStack(spacing: 10) {
-            Image(nsImage: item.icon).resizable().frame(width: 24, height: 24)
-            Text(item.title).lineLimit(1).truncationMode(.tail)
-            Spacer(minLength: 12)
-            if item.minimized { Image(systemName: "minus.circle").opacity(0.6) }
-            Text(item.tab != nil ? "Tab · \(item.appName)" : item.appName).lineLimit(1).opacity(0.6)
-        }
-        .font(.system(size: 13))
-        .foregroundStyle(selected ? Color.white : Color.primary)
-        .padding(.horizontal, 10)
-        .frame(height: rowHeight)
-        .background(RoundedRectangle(cornerRadius: 8).fill(selected ? Color.accentColor : Color.clear))
-    }
-}
-
 // MARK: - Switcher state (main thread only)
 
 final class Switcher {
@@ -155,8 +111,8 @@ final class Switcher {
 
 if CommandLine.arguments.contains("--check") {
     print("BetterTabMac: \(Priv.report())")
-    print("BetterTabMac: Bedienungshilfen erlaubt: \(AXIsProcessTrusted() ? "ja" : "nein")")
-    print("BetterTabMac: Tastenkombination: \(hotkey.display)")
+    print("BetterTabMac: Accessibility allowed: \(AXIsProcessTrusted() ? "yes" : "no")")
+    print("BetterTabMac: shortcut: \(hotkey.display)")
     exit(0)
 }
 
@@ -167,7 +123,7 @@ for attempt in 1...20 {
     let others = NSRunningApplication.runningApplications(withBundleIdentifier: ownBundleID)
         .filter { $0.processIdentifier != getpid() && !$0.isTerminated }
     if others.isEmpty { break }
-    if attempt == 20 { NSLog("BetterTabMac läuft bereits – beende diese Instanz"); exit(0) }
+    if attempt == 20 { NSLog("BetterTabMac is already running – quitting this instance"); exit(0) }
     usleep(100_000)
 }
 
@@ -178,7 +134,7 @@ app.setActivationPolicy(.accessory)
 
 // No App Nap: a throttled background app would react to the shortcut with a delay.
 let appNapBlocker = ProcessInfo.processInfo.beginActivity(
-    options: .userInitiatedAllowingIdleSystemSleep, reason: "BetterTabMac reagiert auf die Tastenkombination")
+    options: .userInitiatedAllowingIdleSystemSleep, reason: "BetterTabMac responds to its shortcut")
 
 NSLog("BetterTabMac: %@", Priv.report())
 
@@ -201,15 +157,15 @@ func checkPermission() {
     WindowStore.shared.start()
     NativeCommandTab.apply(for: hotkey)
     if HotKeys.shared.enable(hotkey) {
-        NSLog("BetterTabMac: aktiv – %@ wechselt Fenster", hotkey.display)
+        NSLog("BetterTabMac: active – %@ switches windows", hotkey.display)
     } else {
-        NSLog("BetterTabMac: Tastenkombination %@ konnte nicht registriert werden", hotkey.display)
-        SettingsModel.shared.hotkeyError = "Diese Kombination konnte nicht registriert werden."
+        NSLog("BetterTabMac: shortcut %@ could not be registered", hotkey.display)
+        SettingsModel.shared.hotkeyError = String(localized: "This combination could not be registered.")
     }
 }
 
 if !AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary) {
-    NSLog("BetterTabMac: warte auf Bedienungshilfen-Berechtigung …")
+    NSLog("BetterTabMac: waiting for the Accessibility permission …")
 }
 checkPermission()
 Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { _ in checkPermission() }

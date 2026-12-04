@@ -51,8 +51,8 @@ enum Priv {
             ("SLSSetSymbolicHotKeyEnabled", setSymbolicHotKeyEnabled != nil),
         ]
         let missing = all.filter { !$0.1 }.map(\.0)
-        return missing.isEmpty ? "alle privaten APIs verfügbar"
-                               : "fehlende private APIs: " + missing.joined(separator: ", ")
+        return missing.isEmpty ? "all private APIs available"
+                               : "missing private APIs: " + missing.joined(separator: ", ")
     }
 }
 
