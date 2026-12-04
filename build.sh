@@ -9,8 +9,14 @@ DMG="build/BetterTabMac.dmg"
 rm -rf "$APP" "$DMG" build/dmg
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
-swiftc -O -swift-version 5 -target "$(uname -m)-apple-macos14" \
-    Sources/*.swift -o "$APP/Contents/MacOS/BetterTabMac"
+# Universal binary: runs on Apple silicon and Intel Macs.
+SLICES=()
+for arch in arm64 x86_64; do
+    swiftc -O -swift-version 5 -target "$arch-apple-macos14" Sources/*.swift -o "build/slice-$arch"
+    SLICES+=("build/slice-$arch")
+done
+lipo -create "${SLICES[@]}" -output "$APP/Contents/MacOS/BetterTabMac"
+rm "${SLICES[@]}"
 cp Info.plist "$APP/Contents/Info.plist"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 codesign --force --sign - "$APP"

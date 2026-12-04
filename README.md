@@ -6,24 +6,34 @@ Switch between all your windows on macOS with **⌥ + Tab**, including windows o
 
 ## Requirements
 
-- macOS 14 or later
-- Command Line Tools to build it (`xcode-select --install`), Xcode is not needed
+macOS 14 or later, on Apple silicon or Intel.
 
 ## Installation
 
-1. Get the code and build the app. This creates `build/BetterTabMac.app` and `build/BetterTabMac.dmg`:
-   ```bash
-   git clone https://github.com/manuelkuhlin/bettertabmac.git
-   cd bettertabmac
-   ./build.sh
-   ```
-2. Open `build/BetterTabMac.dmg` and drag **BetterTabMac** onto the **Programme** (Applications) folder.
-3. Start BetterTabMac from your Applications folder. The settings window opens on first launch.
-4. Allow BetterTabMac under **System Settings → Privacy & Security → Accessibility**. The “Erlauben …” (Allow) button in the settings window takes you there.
+### Download (no coding needed)
+
+1. Download [**BetterTabMac.dmg**](https://github.com/manuelkuhlin/bettertabmac/raw/main/download/BetterTabMac.dmg).
+2. Open the file and drag **BetterTabMac** onto the **Programme** (Applications) folder.
+3. Start BetterTabMac from your Applications folder. macOS blocks it the first time, because the app is not notarized by Apple:
+   - **macOS 15 or later:** close the warning, open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
+   - **macOS 14:** right-click the app, choose **Open**, then confirm with **Open**.
+4. The settings window opens. Allow BetterTabMac under **System Settings → Privacy & Security → Accessibility**. The “Erlauben …” (Allow) button in the settings window takes you there.
+
+### Build it yourself
+
+You need the Command Line Tools (`xcode-select --install`), Xcode is not needed.
+
+```bash
+git clone https://github.com/manuelkuhlin/bettertabmac.git
+cd bettertabmac
+./build.sh   # creates build/BetterTabMac.app and build/BetterTabMac.dmg
+```
+
+Then continue with step 2 above, using `build/BetterTabMac.dmg`.
 
 Launch at login is enabled on first start. BetterTabMac then appears under **System Settings → General → Login Items**.
 
-> Every rebuild gets a new ad-hoc signature. After an update, remove the old BetterTabMac entry from the Accessibility list with “–” and allow it again.
+> Every build gets a new ad-hoc signature. After an update, remove the old BetterTabMac entry from the Accessibility list with “–” and allow it again.
 
 ## Usage
 
@@ -65,6 +75,7 @@ The Accessibility permission is needed to list windows and bring them to the fro
 ```bash
 ./build.sh               # build app and DMG
 ./scripts/make-icon.sh   # only needed to change the app icon
+cp build/BetterTabMac.dmg download/   # publish a new download (then commit it)
 /Applications/BetterTabMac.app/Contents/MacOS/BetterTabMac --check   # self-test
 ```
 
