@@ -32,7 +32,7 @@ The macOS ⌘Tab switches between apps, not windows. BetterTabMac lists every wi
 1. Download [**BetterTabMac.dmg**](https://github.com/manuelkuhlin/bettertabmac/releases/latest/download/BetterTabMac.dmg). It runs on macOS 14 or later, on Apple silicon and Intel Macs.
 2. Open the file and drag **BetterTabMac** onto the **Applications** folder.
 3. Start BetterTabMac from your Applications folder. macOS blocks it the first time, because the app is not notarized by Apple:
-   - **macOS 15 or later:** close the warning, open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
+   - **macOS 15 or later:** click **Done** in the warning (not *Move to Trash*). Open **System Settings → Privacy & Security**, scroll down to **Security** and click **Open Anyway** next to the BetterTabMac message, then confirm with **Open Anyway** and your password. The button only shows for about an hour after the blocked start.
    - **macOS 14:** right-click the app, choose **Open**, then confirm with **Open**.
 4. The settings window opens. Click **Allow …** and switch BetterTabMac on under **Accessibility**.
 
