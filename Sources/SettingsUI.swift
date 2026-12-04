@@ -258,8 +258,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             previousApp = front?.processIdentifier == getpid() ? nil : front
         }
         SettingsModel.shared.refresh()
+        guard let window = settingsWindow else { return }
         NSApp.activate()
-        settingsWindow?.makeKeyAndOrderFront(nil)
+        window.makeKeyAndOrderFront(nil)
+        // Since macOS 14, activate() is only a request. If it is ignored, the window would open
+        // behind the other apps, so force it to the front like any window picked in the switcher.
+        window.orderFrontRegardless()
+        bringToFront(pid: getpid(), wid: CGWindowID(window.windowNumber))
     }
 
     // Recording only works while the settings window has focus.

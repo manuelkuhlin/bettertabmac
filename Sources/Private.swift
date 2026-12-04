@@ -89,15 +89,9 @@ func focusWindow(_ item: WinItem) {
         AXUIElementSetAttributeValue(item.ax, kAXMinimizedAttribute as CFString, kCFBooleanFalse)
     }
 
-    if let setFront = Priv.setFrontProcess, let post = Priv.postEventRecord,
-       let getPSN = Priv.getProcessForPID {
-        var psn = PSN()
-        if getPSN(item.pid, &psn) == noErr {
-            _ = setFront(&psn, item.wid, 0x200)  // kCPSUserGenerated
-            makeKeyWindow(&psn, item.wid, post)
-            AXUIElementPerformAction(item.ax, kAXRaiseAction as CFString)
-            return
-        }
+    if bringToFront(pid: item.pid, wid: item.wid) {
+        AXUIElementPerformAction(item.ax, kAXRaiseAction as CFString)
+        return
     }
 
     // Fallback with public APIs only (works reliably on the current Space).
@@ -106,6 +100,19 @@ func focusWindow(_ item: WinItem) {
     AXUIElementSetAttributeValue(AXUIElementCreateApplication(item.pid),
                                  kAXFrontmostAttribute as CFString, kCFBooleanTrue)
     NSRunningApplication(processIdentifier: item.pid)?.activate()
+}
+
+/// Make `wid` of process `pid` the front and key window.
+/// false if the private APIs are missing or the process is unknown.
+@discardableResult
+func bringToFront(pid: pid_t, wid: CGWindowID) -> Bool {
+    guard let setFront = Priv.setFrontProcess, let post = Priv.postEventRecord,
+          let getPSN = Priv.getProcessForPID else { return false }
+    var psn = PSN()
+    guard getPSN(pid, &psn) == noErr else { return false }
+    _ = setFront(&psn, wid, 0x200)  // kCPSUserGenerated
+    makeKeyWindow(&psn, wid, post)
+    return true
 }
 
 // Sends the two window-server event records that make `wid` the key window
